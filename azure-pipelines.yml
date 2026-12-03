@@ -1,0 +1,54 @@
+trigger:
+  branches:
+    include:
+      - main
+
+pr: none
+
+pool:
+  vmImage: ubuntu-latest
+
+variables:
+  pythonVersion: '3.12'
+  azureServiceConnection: 'REPLACE_WITH_AZURE_SERVICE_CONNECTION'
+  functionAppName: 'REPLACE_WITH_FUNCTION_APP_NAME'
+
+steps:
+  - checkout: self
+
+  - task: UsePythonVersion@0
+    displayName: Select Python $(pythonVersion)
+    inputs:
+      versionSpec: '$(pythonVersion)'
+      architecture: x64
+
+  - bash: |
+      set -euo pipefail
+
+      package_directory="$(Build.ArtifactStagingDirectory)/function"
+      mkdir -p "$package_directory"
+      cp function_app.py host.json requirements.txt "$package_directory/"
+      python -m pip install \
+        --target="$package_directory/.python_packages/lib/site-packages" \
+        --requirement requirements.txt
+    displayName: Package Function app and dependencies
+
+  - task: ArchiveFiles@2
+    displayName: Create deployment package
+    inputs:
+      rootFolderOrFile: '$(Build.ArtifactStagingDirectory)/function'
+      includeRootFolder: false
+      archiveType: zip
+      archiveFile: '$(Build.ArtifactStagingDirectory)/sofia-gtfs-function.zip'
+      replaceExistingArchive: true
+
+  - task: AzureFunctionApp@2
+    displayName: Deploy Sofia GTFS Function App
+    inputs:
+      azureSubscription: '$(azureServiceConnection)'
+      appType: functionAppLinux
+      appName: '$(functionAppName)'
+      package: '$(Build.ArtifactStagingDirectory)/sofia-gtfs-function.zip'
+      runtimeStack: 'PYTHON|3.12'
+      # For Flex Consumption, comment out runtimeStack and uncomment this setting.
+      # isFlexConsumption: true

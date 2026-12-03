@@ -1,0 +1,10 @@
+{
+  "IsEncrypted": false,
+  "Values": {
+    "AzureWebJobsStorage": "UseDevelopmentStorage=true",
+    "AZURE_STORAGE_CONNECTION_STRING": "UseDevelopmentStorage=true",
+    "BLOB_CONTAINER_NAME": "sofia-gtfs-raw",
+    "COLLECTION_SCHEDULE": "0 */5 * * * *",
+    "FUNCTIONS_WORKER_RUNTIME": "python"
+  }
+}
