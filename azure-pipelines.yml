@@ -10,8 +10,8 @@ pool:
 
 variables:
   pythonVersion: '3.12'
-  azureServiceConnection: 'REPLACE_WITH_AZURE_SERVICE_CONNECTION'
-  functionAppName: 'REPLACE_WITH_FUNCTION_APP_NAME'
+  azureServiceConnection: 'sc-sofia-mobility-dev'
+  functionAppName: 'func-sofia-gtfs'
 
 steps:
   - checkout: self
@@ -50,5 +50,4 @@ steps:
       appName: '$(functionAppName)'
       package: '$(Build.ArtifactStagingDirectory)/sofia-gtfs-function.zip'
       runtimeStack: 'PYTHON|3.12'
-      # For Flex Consumption, comment out runtimeStack and uncomment this setting.
-      # isFlexConsumption: true
+      isFlexConsumption: true
