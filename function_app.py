@@ -70,7 +70,7 @@ def collect_sofia_gtfs(timer: func.TimerRequest) -> None:
             "account connection string."
         )
 
-    container_name = os.getenv("BLOB_CONTAINER_NAME", "sofia-gtfs-raw")
+    container_name = os.getenv("GTFS_CONTAINER") or os.getenv("BLOB_CONTAINER_NAME", "sofia-gtfs-raw")
     blob_service = BlobServiceClient.from_connection_string(connection_string)
     try:
         container_client = blob_service.get_container_client(container_name)

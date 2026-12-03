@@ -11,7 +11,7 @@ The function polls these public endpoints every five minutes by default:
 
 The response body is stored without decoding it. Blobs are written under paths such as `vehicle-positions/year=2026/month=12/day=03/20261203T171500.123456Z.pb`; each blob also has `feed_name` and `collected_at_utc` metadata. The collection time is the time the response was received, not an arrival-time observation.
 
-The default container is `sofia-gtfs-raw`. A storage account with hierarchical namespace enabled can also be used as the backing account for an Azure Data Lake Storage Gen2 lake.
+The example configuration writes to `gtfs-raw`. A storage account with hierarchical namespace enabled can also be used as the backing account for an Azure Data Lake Storage Gen2 lake.
 
 ## Configure
 
@@ -23,7 +23,7 @@ Configure these application settings:
 | --- | --- |
 | `AzureWebJobsStorage` | Storage connection used by the Functions host for timer monitoring. |
 | `AZURE_STORAGE_CONNECTION_STRING` | Destination storage connection string. It can be the same account as `AzureWebJobsStorage`. If omitted, the function uses `AzureWebJobsStorage`. |
-| `BLOB_CONTAINER_NAME` | Destination container; defaults to `sofia-gtfs-raw`. The function creates it if it does not exist. |
+| `GTFS_CONTAINER` | Destination container, e.g. `gtfs-raw`. If unset, the collector uses the legacy `BLOB_CONTAINER_NAME` setting or, if neither is set, `sofia-gtfs-raw`. |
 | `COLLECTION_SCHEDULE` | Optional six-field NCRONTAB schedule; defaults to `0 */5 * * * *` (every five minutes). |
 
 Keep real storage credentials in local settings or Azure Function App settings; do not commit them.
