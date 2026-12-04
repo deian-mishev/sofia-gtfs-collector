@@ -11,7 +11,6 @@ import requests
 from azure.core.exceptions import ResourceExistsError
 from azure.storage.blob import BlobServiceClient, ContentSettings
 
-
 VEHICLE_POSITIONS_URL = "https://gtfs.sofiatraffic.bg/api/v1/vehicle-positions"
 TRIP_UPDATES_URL = "https://gtfs.sofiatraffic.bg/api/v1/trip-updates"
 DEFAULT_COLLECTION_SCHEDULE = "0 */5 * * * *"
@@ -32,7 +31,8 @@ def _upload_feed_snapshot(session, container_client, feed_name: str, url: str) -
     response.raise_for_status()
 
     if not response.content:
-        raise ValueError(f"The {feed_name} endpoint returned an empty response")
+        raise ValueError(
+            f"The {feed_name} endpoint returned an empty response")
 
     collected_at = datetime.now(timezone.utc)
     timestamp = collected_at.strftime("%Y%m%dT%H%M%S.%fZ")
@@ -45,8 +45,10 @@ def _upload_feed_snapshot(session, container_client, feed_name: str, url: str) -
         name=blob_name,
         data=response.content,
         overwrite=False,
-        metadata={"feed_name": feed_name, "collected_at_utc": collected_at.isoformat()},
-        content_settings=ContentSettings(content_type="application/x-protobuf"),
+        metadata={"feed_name": feed_name,
+                  "collected_at_utc": collected_at.isoformat()},
+        content_settings=ContentSettings(
+            content_type="application/x-protobuf"),
     )
     logging.info("Archived %s snapshot to blob %s", feed_name, blob_name)
 
@@ -58,19 +60,17 @@ def _upload_feed_snapshot(session, container_client, feed_name: str, url: str) -
     use_monitor=True,
 )
 def collect_sofia_gtfs(timer: func.TimerRequest) -> None:
-    """Archive vehicle-position and trip-update feed snapshots to Blob Storage."""
-    del timer  # The timer payload is not needed; schedule monitoring is handled by the host.
+    """Archive vehicle-position and trip-update feed snapshots to HNS Blob Storage."""
+    del timer
 
-    connection_string = os.getenv("AZURE_STORAGE_CONNECTION_STRING") or os.getenv(
-        "AzureWebJobsStorage"
-    )
+    connection_string = os.getenv("AZURE_STORAGE_CONNECTION_STRING")
     if not connection_string:
-        raise RuntimeError(
-            "Set AZURE_STORAGE_CONNECTION_STRING or AzureWebJobsStorage to a storage "
-            "account connection string."
-        )
+        raise RuntimeError("Set AZURE_STORAGE_CONNECTION_STRING.")
 
-    container_name = os.getenv("GTFS_CONTAINER") or os.getenv("BLOB_CONTAINER_NAME", "sofia-gtfs-raw")
+    container_name = os.getenv("GTFS_CONTAINER")
+    if not container_name:
+        raise RuntimeError("Set GTFS_CONTAINER.")
+
     blob_service = BlobServiceClient.from_connection_string(connection_string)
     try:
         container_client = blob_service.get_container_client(container_name)
@@ -86,9 +86,11 @@ def collect_sofia_gtfs(timer: func.TimerRequest) -> None:
             session.headers.update({"User-Agent": "sofia-gtfs-collector/1.0"})
             for feed_name, url in feeds:
                 try:
-                    _upload_feed_snapshot(session, container_client, feed_name, url)
+                    _upload_feed_snapshot(
+                        session, container_client, feed_name, url)
                 except Exception:
-                    logging.exception("Failed to collect the %s feed", feed_name)
+                    logging.exception(
+                        "Failed to collect the %s feed", feed_name)
                     failures.append(feed_name)
 
         if failures:

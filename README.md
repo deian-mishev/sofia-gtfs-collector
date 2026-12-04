@@ -21,10 +21,9 @@ Configure these application settings:
 
 | Setting | Purpose |
 | --- | --- |
-| `AzureWebJobsStorage` | Storage connection used by the Functions host for timer monitoring. |
-| `AZURE_STORAGE_CONNECTION_STRING` | Destination storage connection string. It can be the same account as `AzureWebJobsStorage`. If omitted, the function uses `AzureWebJobsStorage`. |
-| `GTFS_CONTAINER` | Destination container, e.g. `gtfs-raw`. If unset, the collector uses the legacy `BLOB_CONTAINER_NAME` setting or, if neither is set, `sofia-gtfs-raw`. |
-| `COLLECTION_SCHEDULE` | Optional six-field NCRONTAB schedule; defaults to `0 */5 * * * *` (every five minutes). |
+| `AZURE_STORAGE_CONNECTION_STRING` | Destination storage connection string.|
+| `GTFS_CONTAINER` | Destination container, e.g. `gtfs-raw`.|
+| `COLLECTION_SCHEDULE` | Optional six-field NCRONTAB schedule; defaults to `0 */5 * * * *` (every five minutes).|
 
 Keep real storage credentials in local settings or Azure Function App settings; do not commit them.
 
@@ -48,7 +47,7 @@ The timer does not run immediately on startup; with the default schedule, wait f
 
 ## Deploy
 
-Create a Python 3.12 Azure Function App on the Functions v4 runtime, configure `AzureWebJobsStorage` and (if different) `AZURE_STORAGE_CONNECTION_STRING`, then publish from this directory:
+Create a Python 3.12 Azure Function App on the Functions v4 runtime, configure `AZURE_STORAGE_CONNECTION_STRING`, then publish from this directory:
 
 ```powershell
 func azure functionapp publish <function-app-name>
