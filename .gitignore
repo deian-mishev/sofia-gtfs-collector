@@ -5,3 +5,6 @@ venv/
 .python_packages/
 local.settings.json
 .azure/
+__azurite*
+__queuestorage*
+__blobstorage*
